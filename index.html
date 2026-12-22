@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c43">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Gold Order Manager</title>
+<meta name="claude:search" content="Jewellery order book in English and Marathi for a gold shop or goldsmith. Add, edit and delete orders with photos, track metal given to and received from the karigar, and make order slips as images to share on WhatsApp.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap">
+<style>
+/* Layout: single phone column, order book list, bottom tab bar */
+:root{--bg:#f3f5f4;--card:#fff;--fg:#17211e;--mute:#5d6b66;--line:#d8dedb;--brand:#0f4c43;--on-brand:#fff;--gold:#a87b0c;--gold-soft:#f6ecd0;--bad:#b3261e;--ok:#1c7a45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1513;--card:#18221f;--fg:#e8eeeb;--mute:#96a6a0;--line:#2c3a35;--brand:#5cc0ac;--on-brand:#06201b;--gold:#e0b64a;--gold-soft:#352c12;--bad:#ff8a80;--ok:#6fd397;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1513;--card:#18221f;--fg:#e8eeeb;--mute:#96a6a0;--line:#2c3a35;--brand:#5cc0ac;--on-brand:#06201b;--gold:#e0b64a;--gold-soft:#352c12;--bad:#ff8a80;--ok:#6fd397;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Mukta,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 96px}
+h1{font:400 1.5rem 'Yatra One',Mukta,serif;margin:4px 0 12px;color:var(--brand)}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.brand h1{margin:0;min-width:0;overflow-wrap:anywhere}
+.logo{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+h2{font-size:.95rem;margin:18px 0 8px;color:var(--gold)}
+button,.btn{font:500 1rem Mukta,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.danger{color:var(--bad)}
+button:disabled{opacity:.5}
+input,select,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);min-width:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+label{display:block;font-size:.85rem;color:var(--mute);min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stats button{padding:6px 2px;line-height:1.2;font-size:.8rem}.stats b{display:block;font-size:1.4rem}
+.stats button[aria-pressed=true]{border-color:var(--gold);background:var(--gold-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:10px}
+.order{display:flex;gap:12px;width:100%;text-align:left;padding:2px 2px 8px;align-items:center;border:0}
+.type{display:flex;gap:6px;margin-bottom:6px}.type input{flex:1}
+.thumb{width:64px;height:64px;border-radius:6px;object-fit:cover;background:var(--gold-soft);flex:none;display:grid;place-items:center;color:var(--gold);font-weight:700}
+.order div{min-width:0;overflow-wrap:anywhere}.small{font-size:.85rem;color:var(--mute)}
+.pill{font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--gold-soft);color:var(--gold);font-weight:700}
+.late{color:var(--bad);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.photos{display:flex;gap:8px;flex-wrap:wrap}.photos figure{margin:0;position:relative}
+.photos img{width:100px;height:100px;object-fit:cover;border-radius:8px}
+.photos.big img{width:100%;height:auto;max-height:420px;object-fit:contain}.photos.big figure{width:100%}
+.photos figure button{position:absolute;top:2px;right:2px;padding:0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+nav button{flex:1;padding-inline:4px}
+.note{background:var(--gold-soft);border-radius:8px;padding:8px 10px;font-size:.9rem;margin-bottom:10px}
+#overlay{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 24px;z-index:20}
+#overlay img{display:block;width:100%;max-width:520px;margin:12px auto;border:1px solid var(--line)}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;background:var(--fg);color:var(--bg);padding:10px;border-radius:8px;text-align:center;z-index:30}
+</style>
+</head>
+<body>
+<main id="app"><h1>Gold Order Book</h1><p class="small">Loading…</p></main>
+<nav><button id="nHome">Orders</button><button id="nAdd" class="primary">+ New</button><button id="nMore">Accounts</button><button id="nSet">Settings</button></nav>
+<div id="overlay" hidden></div><div id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';
+const L=(en,mr)=>lang==='mr'?mr:en;
+const STATUSES={en:{new:'New',karigar:'With karigar',ready:'Ready',done:'Delivered'},mr:{new:'नवीन',karigar:'कारागिराकडे',ready:'तयार',done:'दिली'}};
+let STATUS=STATUSES.en;
+const TYPE_EN=['Ring','Mangalsutra','Necklace','Chain','Bangles','Patlya','Earrings','Jhumka','Nath','Bracelet','Pendant','Payal','Other'];
+const TYPES=['अंगठी','मंगळसूत्र','नेकलेस','चेन','बांगड्या','पाटल्या','कानातले','झुमके','नथ','ब्रेसलेट','पेंडंट','पैंजण','इतर'];
+const PURITY=['24K (999)','22K (916)','20K (833)','18K (750)','14K (585)','चांदी 925'];
+let orders=[],settings={shop:''},store=null,assets=null,downloads=null,view='home',filter='all',query='',current=null,draft=null,confirmDel=false,armed=null,local=false;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const dmy=s=>s?s.split('-').reverse().join('/'):'—';
+const num=v=>Math.max(0,parseFloat(v)||0);
+const g=v=>(Math.round(v*1000)/1000)+L(' gm',' ग्रॅम');
+const src=p=>p.data||'/_blob/'+p.id;
+const days=o=>o.delivery?Math.round((Date.parse(o.delivery)-Date.parse(today()))/864e5):null;
+function due(o){const d=days(o);if(o.status==='done'||d===null)return'';if(d<0)return`<span class="late">${-d} ${L('days late','दिवस उशीर')}</span>`;if(d<=3)return`<span class="late">${d?d+L(' days left',' दिवस बाकी'):L('Due today','आज द्यायची')}</span>`;return''}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)}
+
+/* app logo */
+const LOGO=`<svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="lb" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#1c7a68"/><stop offset=".55" stop-color="#0c3f37"/><stop offset="1" stop-color="#041a17"/></radialGradient><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".3" stop-color="#e9bd4a"/><stop offset=".55" stop-color="#a9730f"/><stop offset=".75" stop-color="#f7d772"/><stop offset="1" stop-color="#b98318"/></linearGradient></defs><rect width="512" height="512" fill="url(#lb)"/><circle cx="256" cy="304" r="112" fill="none" stroke="url(#lg)" stroke-width="38"/><circle cx="256" cy="304" r="93" fill="none" stroke="#fff3b8" stroke-opacity=".55" stroke-width="4"/><path d="M214 112h84l36 42-78 86-78-86z" fill="url(#lg)"/><path d="M214 112l20 42 22-42 22 42 20-42M178 154h156M234 154l22 86 22-86" fill="none" stroke="#7a5208" stroke-width="5" stroke-linejoin="round"/><path d="M382 104c5 24 12 31 36 36-24 5-31 12-36 36-5-24-12-31-36-36 24-5 31-12 36-36z" fill="#fff3b8"/><path d="M124 196c3 13 7 17 20 20-13 3-17 7-20 20-3-13-7-17-20-20 13-3 17-7 20-20z" fill="#f7d772"/></svg>`;
+const brand=t=>`<div class="brand">${LOGO}<h1>${t}</h1></div>`;
+
+/* language */
+const langBtn=()=>`<p><button data-act="lang">${lang==='en'?'मराठीत बदला':'Switch to English'}</button></p>`;
+function applyLang(){lang=settings.lang==='mr'?'mr':'en';STATUS=STATUSES[lang];document.documentElement.lang=lang;
+ $('#nHome').textContent=L('Orders','ऑर्डर्स');$('#nAdd').textContent=L('+ New','+ नवीन');$('#nMore').textContent=L('Accounts','हिशोब')}
+async function toggleLang(){settings.lang=lang==='en'?'mr':'en';applyLang();render();try{await store.put('_settings',{...settings})}catch(e){}}
+
+/* storage */
+async function localStore(){local=true;let mem={},idb=null;
+ const req=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ try{const o=indexedDB.open('goldOrders',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');idb=await req(o);
+  const t=idb.transaction('kv').objectStore('kv');const[k,v]=await Promise.all([req(t.getAllKeys()),req(t.getAll())]);k.forEach((key,i)=>mem[key]=v[i])}catch(e){idb=null}
+ /* orders saved by the earlier version */
+ try{const old=JSON.parse(localStorage.getItem('goldOrders'));if(old&&idb&&!Object.keys(mem).length){for(const[k,v]of Object.entries(old)){mem[k]=v;await write('put',k,v)}localStorage.removeItem('goldOrders')}}catch(e){}
+ function write(op,id,d){if(!idb)return Promise.reject(new Error('storage'));return new Promise((ok,no)=>{const t=idb.transaction('kv','readwrite');const q=t.objectStore('kv');op==='put'?q.put(d,id):q.delete(id);t.oncomplete=()=>ok();t.onabort=t.onerror=()=>no(t.error)})}
+ const emit=()=>apply(Object.entries(mem));
+ store={async put(id,d){await write('put',id,d);mem[id]=d;emit()},async del(id){await write('del',id);delete mem[id];emit()}};emit();
+ navigator.storage?.persist?.().catch(()=>{})}
+function apply(list){orders=[];for(const[id,d]of list){if(id==='_settings'){settings={...settings,...d};applyLang()}else orders.push({...d,id})}
+ if(view!=='form')render()}
+async function init(){
+ const c=window.claude;if(!c){downloads=browserDownloads;await localStore();return}
+ const timer=setTimeout(()=>{if(!store)$('#app').innerHTML='<h1>सुवर्ण ऑर्डर वही</h1><p>डेटा अजून लोड झाला नाही. इंटरनेट तपासा आणि पेज पुन्हा उघडा.</p>'},15000);
+ const[db,user,a,dl]=await Promise.all(['db','user','assets','downloads'].map(n=>c.use(n)));
+ assets=a;downloads=dl;const uid=user&&await user.id();clearTimeout(timer);
+ if(!db||!uid){await localStore();return}
+ const col=db.collection('data/users/'+uid);
+ col.onSnapshot(s=>{store=store||{put:(id,d)=>col.doc(id).set(d),del:id=>col.doc(id).delete()};apply(s.docs.map(x=>[x.id,x.data()]))},
+  ()=>toast(L('Could not read data. Reopen the page.','डेटा वाचता आला नाही. पेज पुन्हा उघडा.')));
+}
+
+/* views */
+function render(){
+ if(!store)return;
+ const a=$('#app');
+ if(view==='home')home(a);else if(view==='detail')detail(a);else if(view==='form')form(a);else if(view==='settings')setup(a);else more(a);
+}
+function go(v,id){view=v;current=id??current;confirmDel=false;armed=null;render();scrollTo(0,0)}
+function listHTML(){
+ const q=query.toLowerCase();
+ const l=orders.filter(o=>(filter==='all'||o.status===filter)&&[o.no,o.customer,o.phone,o.design,o.type,o.karigar].join(' ').toLowerCase().includes(q))
+  .sort((x,y)=>(x.status==='done')-(y.status==='done')||(x.delivery||'9').localeCompare(y.delivery||'9'));
+ if(!l.length)return`<p class="box">${orders.length?L('No order matches this search.','या शोधात ऑर्डर सापडली नाही.'):L('No orders yet. Tap “+ New” below. Customer, design, photo and delivery date will show here.','अजून ऑर्डर नाही. खाली “+ नवीन” दाबा. इथे ग्राहक, डिझाईन, फोटो आणि डिलिव्हरी तारीख दिसेल.')}</p>`;
+ return l.map(o=>`<div class="card"><button class="order" data-open="${esc(o.id)}">${o.photos?.length?`<img class="thumb" src="${esc(src(o.photos[0]))}" alt="">`:`<span class="thumb">${esc((typeName(o.type)||'?').slice(0,2))}</span>`}
+ <div><b>${esc(o.customer)}</b> <span class="pill">${STATUS[o.status]}</span><br>${esc(o.design||typeName(o.type))} · ${esc(o.weight)} ${L('gm','ग्रॅम')} · ${esc(purityName(o.purity))}<br><span class="small">${esc(o.no)} · ${L('Delivery','डिलिव्हरी')} ${dmy(o.delivery)} ${due(o)}</span></div></button><div class="row"><button data-edit="${esc(o.id)}">${L('Edit','Edit')}</button><button class="danger" data-delid="${esc(o.id)}">${armed===o.id?L('Tap again to delete','डिलीट करण्यासाठी पुन्हा दाबा'):L('Delete','Delete')}</button></div></div>`).join('')
+}
+function home(a){
+ const c=k=>orders.filter(o=>o.status===k).length;
+ a.innerHTML=`${brand(esc(settings.shop||L('Gold Order Book','सुवर्ण ऑर्डर वही')))}${langBtn()}${local?`<div class="note">${L('Data is saved on this phone only. Take a backup from “Settings” regularly.','डेटा फक्त या फोनवर साठतो. “Settings” मधून नियमित बॅकअप घ्या.')}</div>`:''}
+ <div class="stats">${Object.entries(STATUS).map(([k,v])=>`<button data-filter="${k}" aria-pressed="${filter===k}"><b>${c(k)}</b>${v}</button>`).join('')}</div>
+ <p><input id="search" type="search" placeholder="${L('Search name, mobile, design, order no.','नाव, मोबाईल, डिझाईन, ऑर्डर नं. शोधा')}" aria-label="${L('Search','शोधा')}" value="${esc(query)}"></p><div id="list">${listHTML()}</div>`;
+ $('#search').oninput=e=>{query=e.target.value;$('#list').innerHTML=listHTML()};
+}
+const rows=list=>`<dl>${list.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+function info(o,kind){
+ const r=[[L('Order no.','ऑर्डर नं.'),o.no],[L('Order date','ऑर्डर तारीख'),dmy(o.date)]];
+ if(kind!=='karigar')r.push([L('Customer','ग्राहक'),o.customer]);
+ r.push([L('Design','डिझाईन'),o.design||'—'],[L('Type','प्रकार'),typeName(o.type)],[L('Weight','वजन'),o.weight+L(' gm',' ग्रॅम')],[L('Size','साईझ'),o.size||'—'],[L('Purity','शुद्धता'),purityName(o.purity)],[L('Delivery','डिलिव्हरी'),dmy(o.delivery)]);
+ if(o.notes)r.push([L('Remark','सूचना'),o.notes]);
+ if(kind==='karigar'){if(o.sentDate)r.push([L('Metal given','माल दिला'),`${dmy(o.sentDate)} · ${g(num(o.sentWt))}`]);if(o.recvDate)r.push([L('Metal received','माल आला'),`${dmy(o.recvDate)} · ${g(num(o.recvWt))}`])}
+ return r}
+function message(o,kind){
+ const lines=info(o,kind);
+ return`*${settings.shop||L('Order details','ऑर्डर तपशील')}*\n`+lines.map(([k,v])=>`${k}: ${v}`).join('\n')}
+function waLink(o,kind){let p=kind==='karigar'?'':String(o.phone||'').replace(/\D/g,'');if(p.length===10)p='91'+p;return`https://wa.me/${p}?text=${encodeURIComponent(message(o,kind))}`}
+function detail(a){
+ const o=orders.find(x=>x.id===current);if(!o){view='home';return home(a)}
+ const sent=num(o.sentWt),rec=num(o.recvWt);
+ a.innerHTML=`<h1>${esc(o.customer)}</h1><p><span class="pill">${STATUS[o.status]}</span> ${due(o)} ${o.phone?`<span class="small">${L('Mobile','मोबाईल')}: ${esc(o.phone)}</span>`:''}</p>
+ <div class="photos big">${(o.photos||[]).map(p=>`<figure><img src="${esc(src(p))}" alt="${L('Design photo','डिझाईन फोटो')}"></figure>`).join('')}</div>
+ <h2>${L('Order details','ऑर्डर तपशील')}</h2><div class="box">${rows(info(o))}</div>
+ <h2>${L('Karigar: metal given / received','कारागीर: माल दिला / आला')}</h2><div class="box">${rows([[L('Karigar','कारागीर'),o.karigar||'—'],[L('Given date','दिल्याची तारीख'),dmy(o.sentDate)],[L('Given weight','दिलेले वजन'),sent?g(sent):'—'],[L('Received date','आल्याची तारीख'),dmy(o.recvDate)],[L('Received weight','आलेले वजन'),rec?g(rec):'—'],[L('Difference (loss)','फरक (घट)'),sent&&rec?g(sent-rec):'—']])}</div>
+ <h2>${L('Change status','स्टेटस बदला')}</h2><div class="row">${Object.entries(STATUS).map(([k,v])=>`<button data-status="${k}" class="${o.status===k?'primary':''}">${v}</button>`).join('')}</div>
+ <h2>${L('Send to customer','ग्राहकाला पाठवा')}</h2><div class="row"><button class="primary" data-img="customer">${L('Make slip image','स्लिप फोटो बनवा')}</button><a class="btn" target="_blank" rel="noopener" href="${esc(waLink(o,'customer'))}">${L('WhatsApp message','WhatsApp मेसेज')}</a></div>
+ <h2>${L('Send to karigar (no price or customer info)','कारागिराला पाठवा (भाव आणि ग्राहक माहिती नाही)')}</h2><div class="row"><button data-img="karigar">${L('Make slip image','स्लिप फोटो बनवा')}</button><a class="btn" target="_blank" rel="noopener" href="${esc(waLink(o,'karigar'))}">${L('WhatsApp message','WhatsApp मेसेज')}</a></div>
+ <h2>${L('Manage','बदल')}</h2><div class="row"><button data-act="edit">Edit</button><button data-act="copy">${L('Duplicate','कॉपी करून नवीन')}</button><button class="danger" data-act="del">${confirmDel?L('Yes, delete forever','हो, कायमची डिलीट करा'):'Delete'}</button></div>`;
+}
+
+/* design types: editable list kept in settings */
+const ADD='__add';
+const types=()=>settings.types||TYPES;
+const saveSettings=()=>store.put('_settings',{...settings});
+function validType(v){v=v.trim().slice(0,40);if(!v||v===ADD)return toast(L('Enter a name','नाव लिहा'));
+ if(types().some(t=>t===v||typeName(t).toLowerCase()===v.toLowerCase()))return toast(L('This type already exists','हा प्रकार आधीच आहे'));return v}
+async function setTypes(list){const old=settings.types;settings.types=list;try{await saveSettings();return true}catch(e){settings.types=old;toast(L('Not saved','Save झाले नाही'))}}
+async function addTypeInForm(){const v=validType($('#newTypeName').value);if(!v)return;
+ if(await setTypes([...types(),v])){draft.type=v;form($('#app'));toast(L('New type added','नवीन प्रकार जोडला'))}}
+
+/* form */
+function nextNo(){return'GJ-'+String(orders.reduce((m,o)=>Math.max(m,+String(o.no).replace(/\D/g,'')||0),0)+1).padStart(4,'0')}
+function startForm(o,copy){
+ draft=o&&!copy?{...o,photos:[...(o.photos||[])],removed:[]}:{...(o||{}),id:null,no:null,date:today(),status:'new',delivery:'',sentDate:'',sentWt:'',recvDate:'',recvWt:'',photos:[],removed:[]};
+ if(!o)Object.assign(draft,{type:types()[0]||'',purity:PURITY[1]});go('form')}
+const field=(k,label,type='text',extra='')=>`<label ${extra}>${label}<input id="f_${k}" name="${k}" type="${type}" ${type==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(draft[k])}"></label>`;
+const select=(k,label,opts)=>`<label>${label}<select id="f_${k}" name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${draft[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const typeName=v=>{const i=TYPES.indexOf(v);return lang==='en'&&i>=0?TYPE_EN[i]:v};
+const purityName=v=>lang==='en'?String(v).replace('चांदी','Silver'):v;
+function form(a){
+ a.innerHTML=`<h1>${draft.id?L('Edit order','ऑर्डर Edit'):L('New order','नवीन ऑर्डर')}</h1><form id="f" novalidate>
+ <h2>${L('Customer and design','ग्राहक आणि डिझाईन')}</h2><div class="grid">${field('customer',L('Customer name *','Customer नाव *'),'text','class="full"')}${field('phone',L('WhatsApp mobile','WhatsApp मोबाईल'),'tel','class="full"')}
+ ${field('design',L('Gold design name','Gold Design नाव'),'text','class="full"')}${select('type',L('Design type','डिझाईन प्रकार'),[...new Set([...types(),draft.type].filter(Boolean))].map(v=>[v,typeName(v)]).concat([[ADD,L('+ Create new type','+ नवीन प्रकार बनवा')]]))}${select('purity',L('Purity','शुद्धता'),PURITY.map(v=>[v,purityName(v)]))}${field('weight',L('Weight (gm) *','वजन (ग्रॅम) *'),'number')}${field('size',L('Size','साईझ'))}
+ <div class="full row" id="newType" hidden><input id="newTypeName" maxlength="40" placeholder="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}" aria-label="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}"><button type="button" id="addType">${L('Add','जोडा')}</button></div>
+ ${field('date',L('Order date','ऑर्डर तारीख'),'date')}${field('delivery',L('Delivery date','Delivery तारीख'),'date')}
+ <label class="full">${L('Remark','सूचना')}<textarea id="f_notes" name="notes" rows="2">${esc(draft.notes)}</textarea></label></div>
+ <h2>${L('Photos (maximum 4)','फोटो (जास्तीत जास्त ४)')}</h2><div class="photos" id="pics"></div><input id="file" type="file" accept="image/*" multiple aria-label="${L('Choose photos','फोटो निवडा')}">
+ <h2>${L('Karigar','कारागीर')}</h2><div class="grid">${field('karigar',L('Karigar name','कारागीर नाव'),'text','class="full"')}${field('sentDate',L('Metal given date','माल दिल्याची तारीख'),'date')}${field('sentWt',L('Given weight (gm)','दिलेले वजन (g)'),'number')}${field('recvDate',L('Metal received date','माल आल्याची तारीख'),'date')}${field('recvWt',L('Received weight (gm)','आलेले वजन (g)'),'number')}
+ ${select('status',L('Status','स्टेटस'),Object.entries(STATUS))}</div>
+ <p class="row"><button type="button" data-act="cancel">${L('Cancel','रद्द')}</button><button class="primary" id="save">${L('Save','Save करा')}</button></p></form>`;
+ const f=$('#f');
+ f.oninput=e=>{const t=e.target;if(!t.name)return;draft[t.name]=t.value;if(t.name==='type'){$('#newType').hidden=t.value!==ADD}};
+ f.onsubmit=e=>{e.preventDefault();save()};
+ $('#file').onchange=async e=>{for(const file of [...e.target.files]){if(draft.photos.length>=4){toast(L('Maximum 4 photos','४ पेक्षा जास्त फोटो नाहीत'));break}
+   try{const blob=await shrink(file);draft.photos.push({blob,data:await dataURL(blob)})}catch(x){toast(L('Could not open this photo. Choose JPG/PNG.','हा फोटो उघडता आला नाही. JPG/PNG निवडा.'))}}e.target.value='';pics()};
+ pics();
+ $('#addType').onclick=addTypeInForm;
+}
+function pics(){const p=$('#pics');if(p)p.innerHTML=draft.photos.map((x,i)=>`<figure><img src="${esc(src(x))}" alt="${L('Photo','फोटो')} ${i+1}"><button type="button" data-rm="${i}" aria-label="${L('Remove photo','फोटो काढा')}">×</button></figure>`).join('')}
+const loadImg=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u),max=1400,k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
+const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function save(){
+ const d=draft;
+ if(!String(d.customer||'').trim())return toast(L('Enter customer name','Customer नाव भरा'));
+ if(d.type===ADD)return toast(L('Add the new design type first','आधी नवीन डिझाईन प्रकार जोडा'));
+ if(!num(d.weight))return toast(L('Enter weight','वजन भरा'));
+ const btn=$('#save');btn.disabled=true;btn.textContent=L('Saving…','Save होत आहे…');
+ try{
+  for(let i=0;i<d.photos.length;i++){const p=d.photos[i];if(!p.blob)continue;
+   if(local)d.photos[i]={data:p.data};
+   else{if(!assets)throw new Error('photo');const up=await assets.upload(p.blob,{type:'image/jpeg'});d.photos[i]={id:up.id}}}
+  const{id,removed,...o}=d;o.no=o.no||nextNo();o.customer=o.customer.trim();
+  const key=id||'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  await store.put(key,o);if(!orders.some(x=>x.id===key))orders.push({...o,id:key});dropPhotos(removed,key);toast(L('Order saved','ऑर्डर Save झाली'));go('detail',key);
+ }catch(e){btn.disabled=false;btn.textContent=L('Save','Save करा');toast(e.message==='photo'?L('Photos cannot be uploaded here. Remove the photo and save.','इथे फोटो अपलोड करता येत नाही. फोटो काढून Save करा.'):L('Not saved. Check internet/storage and try again.','Save झाली नाही. इंटरनेट/जागा तपासून पुन्हा दाबा.'))}
+}
+/* delete a stored photo only when no other order uses it */
+function dropPhotos(list,skip){for(const p of list||[])if(p.id&&assets&&!orders.some(o=>o.id!==skip&&o.photos?.some(q=>q.id===p.id)))assets.delete(p.id).catch(()=>{})}
+
+/* slip image: text goes into the free space around the jewellery */
+function findItem(im){
+ const k=96/Math.max(im.width,im.height),w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+ const p=x.getImageData(0,0,w,h).data,F=(X,Y)=>{const i=(Y*w+X)*4,r=p[i],gr=p[i+1],b=p[i+2];return[r-gr,gr-b,(r+gr+b)/3]};
+ const edge=[[],[],[]];for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++)if(X<4||Y<4||X>=w-4||Y>=h-4)F(X,Y).forEach((v,i)=>edge[i].push(v));
+ const bg=edge.map(a=>a.sort((m,n)=>m-n)[a.length>>1]);
+ const score=new Float32Array(w*h);let max=0;
+ for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const f=F(X,Y),s=Math.abs(f[0]-bg[0])+Math.abs(f[1]-bg[1])+.25*Math.abs(f[2]-bg[2]);score[Y*w+X]=s;max=Math.max(max,s)}
+ const on=Array.from(score,s=>s>Math.max(30,max*.33)),blobs=[];
+ for(let i=0;i<w*h;i++){if(!on[i])continue;on[i]=false;const st=[i],b={n:0,x0:w,y0:h,x1:0,y1:0};
+  while(st.length){const j=st.pop(),X=j%w,Y=j/w|0;b.n++;b.x0=Math.min(b.x0,X);b.x1=Math.max(b.x1,X+1);b.y0=Math.min(b.y0,Y);b.y1=Math.max(b.y1,Y+1);
+   for(const[a,d]of[[X-1,Y],[X+1,Y],[X,Y-1],[X,Y+1]])if(a>=0&&d>=0&&a<w&&d<h&&on[d*w+a]){on[d*w+a]=false;st.push(d*w+a)}}
+  blobs.push(b)}
+ const big=Math.max(0,...blobs.map(b=>b.n));
+ if(big<w*h*.004)return{x:0,y:0,w:im.width,h:im.height};
+ const l=blobs.filter(b=>b.n>=big*.2),x0=Math.min(...l.map(b=>b.x0)),y0=Math.min(...l.map(b=>b.y0)),x1=Math.max(...l.map(b=>b.x1)),y1=Math.max(...l.map(b=>b.y1));
+ return{x:x0/k,y:y0/k,w:(x1-x0)/k,h:(y1-y0)/k}}
+/* which side has room: item on the left puts text right, and so on */
+function autoSide(im,it){const cx=(it.x+it.w/2)/im.width;
+ if(it.w<im.width*.7){if(cx<.42)return'right';if(cx>.58)return'left'}return'bottom'}
+/* place the photo so the item sits inside box; the rest is a soft blur of the same photo */
+function backdrop(x,W,H,im,it,box){
+ const t=document.createElement('canvas');t.width=24;t.height=Math.round(24*H/W);const tx=t.getContext('2d'),c=Math.max(t.width/im.width,t.height/im.height);
+ tx.drawImage(im,(t.width-im.width*c)/2,(t.height-im.height*c)/2,im.width*c,im.height*c);
+ x.imageSmoothingQuality='high';x.drawImage(t,0,0,W,H);
+ const fit=Math.min(box.w/it.w,box.h/it.h)*.94,s=Math.min(fit,Math.max(W/im.width,H/im.height)*1.5);
+ const dw=im.width*s,dh=im.height*s;let dx=box.x+box.w/2-(it.x+it.w/2)*s,dy=box.y+box.h/2-(it.y+it.h/2)*s;
+ const f=document.createElement('canvas');f.width=Math.round(dw);f.height=Math.round(dh);const fx=f.getContext('2d');fx.drawImage(im,0,0,f.width,f.height);
+ fx.globalCompositeOperation='destination-out';const m=Math.min(f.width,f.height)*.12;
+ const fade=(ax,ay,bx,by,rx,ry,rw,rh)=>{const g=fx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'#000');g.addColorStop(1,'transparent');fx.fillStyle=g;fx.fillRect(rx,ry,rw,rh)};
+ if(dx>1)fade(0,0,m,0,0,0,m,f.height);
+ if(dx+dw<W-1)fade(f.width,0,f.width-m,0,f.width-m,0,m,f.height);
+ if(dy>1)fade(0,0,0,m,0,0,f.width,m);
+ if(dy+dh<H-1)fade(0,f.height,0,f.height-m,0,f.height-m,f.width,m);
+ x.drawImage(f,dx,dy)}
+function shade(x,ax,ay,bx,by,rx,ry,rw,rh,solid){const g=x.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba(6,22,19,0)');g.addColorStop(solid,'rgba(6,22,19,.82)');g.addColorStop(1,'rgba(6,22,19,.92)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)}
+/* order no. and dates on top; only the main values, large and bold */
+const shortPurity=v=>/चांदी/.test(v)?L('Silver 925','चांदी 925'):(String(v).match(/\((\d+)\)/)||[0,v])[1];
+async function makeSlip(o,kind,index=0,side='auto'){
+ try{await Promise.all([document.fonts.load('700 34px Mukta','अA'),document.fonts.load('48px "Yatra One"','अA')])}catch(e){}
+ const photo=o.photos?.[index];const im=photo?await loadImg(src(photo)):null;
+ const W=1080,H=1350,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+ const it=im&&findItem(im);if(side==='auto')side=im?autoSide(im,it):'bottom';
+ const font=(px,w=700)=>x.font=`${w} ${px}px Mukta,sans-serif`;
+ const wrap=(t,w)=>{const out=[];for(const para of String(t).split('\n')){let l='';for(const word of para.split(' ')){const n=l?l+' '+word:word;if(x.measureText(n).width<=w){l=n;continue}if(l)out.push(l);l='';for(const ch of word){if(x.measureText(l+ch).width>w){out.push(l);l=''}l+=ch}}out.push(l)}return out};
+ /* lines of text that fit width w, shrinking only if a word is too long */
+ const block=(t,px,w,color)=>{font(px);return wrap(t,w).map(s=>({s,px,color}))};
+ const head=settings.shop?60:0,GOLD='#f0ce74';
+ const left=[...block(o.no,52,480,'#fff'),...block([o.design,typeName(o.type)].filter(Boolean).join('  •  '),40,540,GOLD)];
+ if(kind!=='karigar')left.push(...block(o.customer,36,540,'#fff'));
+ const right=[`${L('Order','ऑर्डर')}  ${dmy(o.date)}`,`${L('Delivery','डिलिव्हरी')}  ${dmy(o.delivery)}`];
+ const tall=l=>l.reduce((s,r)=>s+r.px*1.3,0);
+ const top=head+40+Math.max(tall(left),110)+20;
+ const main=[`${o.weight} ${L('gm','ग्रॅम')}`,o.size?`${L('Size','साईझ')} ${o.size}`:'',shortPurity(o.purity)].filter(Boolean);
+ const column=side==='left'||side==='right',pw=column?430:W-80;
+ let k=1,lines,height;
+ for(;;k-=.05){lines=[];
+  if(column){for(const v of main)lines.push(...block(v,76*k,pw,'#fff'));if(o.notes)lines.push(...block(o.notes,54*k,pw,GOLD));}
+  else{let px=76*k;font(px);while(x.measureText(main.join('     ')).width>pw&&px>30){px-=2;font(px)}
+   lines.push({s:main.join('     '),px,color:'#fff'});if(o.notes)lines.push(...block(o.notes,54*k,pw,GOLD));}
+  height=tall(lines);if(height<=(column?H-top-60:460)||k<.3)break}
+ let box,px,py;
+ if(column){px=side==='right'?W-pw-40:40;py=top+(H-top-height)/2;box={x:side==='right'?20:W-600,y:top,w:580,h:H-top-30}}
+ else if(side==='top'){px=W/2;py=top;box={x:20,y:top+height+20,w:W-40,h:H-top-height-40}}
+ else{px=W/2;py=H-height-30;box={x:20,y:top,w:W-40,h:py-top-20}}
+ if(im)backdrop(x,W,H,im,it,box);else{x.fillStyle='#0f4c43';x.fillRect(0,0,W,H)}
+ if(side==='right')shade(x,W-pw-240,0,W,0,W-pw-240,0,pw+240,H,.45);
+ else if(side==='left')shade(x,pw+240,0,0,0,0,0,pw+240,H,.45);
+ else if(side==='top')shade(x,0,top+height+120,0,0,0,0,W,top+height+120,.3);
+ else shade(x,0,py-130,0,H,0,py-130,W,H-py+130,.3);
+ shade(x,0,top+100,0,0,0,0,W,top+100,.5);
+ x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.textBaseline='top';
+ if(settings.shop){x.textAlign='center';x.fillStyle='#fff';x.font='46px "Yatra One",Mukta,serif';x.fillText(settings.shop,W/2,24,1000)}
+ const draw=(list,X,y,align)=>{x.textAlign=align;for(const q of list){x.fillStyle=q.color;font(q.px);x.fillText(q.s,X,y,W-60);y+=q.px*1.3}};
+ draw(left,40,head+30,'left');draw(right.map(s=>({s,px:36,color:'#fff'})),W-40,head+40,'right');
+ draw(lines,px,py,column?'left':'center');
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.92));
+}
+async function showSlip(kind,index=0,side='auto'){
+ const o=orders.find(x=>x.id===current);
+ const SIDES={auto:'Auto',bottom:L('Bottom','खाली'),top:L('Top','वर'),left:L('Left','डावीकडे'),right:L('Right','उजवीकडे')};
+ try{const blob=await makeSlip(o,kind,index,side),url=await dataURL(blob),v=$('#overlay'),n=o.photos?.length||0;
+  v.innerHTML=`<div class="row"><button id="close">${L('Close','बंद करा')}</button><button id="slang">${lang==='en'?'मराठी':'English'}</button>${downloads?'<button class="primary" id="dl">Download</button>':''}${!window.claude&&navigator.canShare?`<button class="primary" id="share">${L('Share','Share')}</button>`:''}</div>
+  ${n>1?`<p class="row">${o.photos.map((p,i)=>`<button data-i="${i}" class="${i===index?'primary':''}">${L('Photo','फोटो')} ${i+1}</button>`).join('')}</p>`:''}
+  <img src="${url}" alt="${L('Order slip','ऑर्डर स्लिप')}">
+  ${n?`<p class="small">${L('Move the text:','Text ची जागा बदला:')}</p><div class="row">${Object.entries(SIDES).map(([k,t])=>`<button data-side="${k}" class="${k===side?'primary':''}">${t}</button>`).join('')}</div>`:''}
+  <p class="note">${L('Tap Download, or press and hold the image, then send it on WhatsApp.','Download दाबा किंवा फोटोवर बोट दाबून धरा, मग WhatsApp वर पाठवा.')}</p>`;
+  v.hidden=false;$('#close').onclick=()=>v.hidden=true;
+  if($('#share'))$('#share').onclick=()=>{const f=new File([blob],`${o.no}.jpg`,{type:'image/jpeg'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast(L('Use Download instead','Download वापरा'))};
+  $('#slang').onclick=async()=>{await toggleLang();showSlip(kind,index,side)};
+  v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>showSlip(kind,+b.dataset.i,side));
+  v.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>showSlip(kind,index,b.dataset.side));
+  if(downloads)$('#dl').onclick=()=>saveFile(`${o.no}-${kind}-${index+1}.jpg`,blob);
+ }catch(e){toast(L('Could not make the slip. Try again.','स्लिप बनली नाही. पुन्हा प्रयत्न करा.'))}
+}
+async function saveFile(filename,data){try{await downloads.save({filename,data});toast(L('Downloaded','Download झाले'))}catch(e){if(e.code!=='declined')toast(L('Download failed','Download झाले नाही'))}}
+
+/* accounts */
+function more(a){
+ const open=orders.filter(o=>o.status!=='done');
+ const by={};for(const o of orders.filter(o=>num(o.sentWt)&&!o.recvDate)){const k=o.karigar||L('No name','नाव नाही');by[k]=(by[k]||0)+num(o.sentWt)}
+ a.innerHTML=`<h1>${L('Accounts','हिशोब')}</h1><div class="box">${rows([[L('Total orders','एकूण ऑर्डर'),orders.length],[L('Open orders','चालू ऑर्डर'),open.length],[L('Weight in open orders','चालू ऑर्डरचे वजन'),g(open.reduce((s,o)=>s+num(o.weight),0))]])}</div>
+ <h2>${L('Metal with karigars','कारागिराकडे असलेला माल')}</h2><div class="box">${Object.keys(by).length?rows(Object.entries(by).map(([k,v])=>[esc(k),g(v)])):L('Nothing right now.','सध्या काही नाही.')}</div>`;
+}
+
+/* settings */
+function setup(a){
+ a.innerHTML=`<h1>Settings</h1>${langBtn()}
+ <h2>${L('Shop name (printed on slip)','दुकानाचे नाव (स्लिपवर येईल)')}</h2><div class="row"><input id="shop" aria-label="${L('Shop name','दुकानाचे नाव')}" value="${esc(settings.shop)}"><button id="saveShop">Save</button></div>
+ <h2>${L('Design types','डिझाईन प्रकार')}</h2><div class="box">${types().map((t,i)=>`<div class="type"><input id="t${i}" value="${esc(typeName(t))}" maxlength="40" aria-label="${L('Design type','डिझाईन प्रकार')}"><button data-tsave="${i}">Save</button><button class="danger" data-tdel="${i}">${armed==='t'+i?L('Sure?','नक्की?'):'Delete'}</button></div>`).join('')}
+ <div class="type"><input id="tnew" maxlength="40" placeholder="${L('New design type','नवीन प्रकार')}" aria-label="${L('New design type','नवीन प्रकार')}"><button class="primary" data-tadd="1">${L('Add','जोडा')}</button></div></div>
+ <h2>${L('Backup and restore','बॅकअप आणि रिस्टोअर')}</h2><div class="row">${downloads?`<button class="primary" id="json">${L('Take backup','बॅकअप घ्या')}</button><button id="csv">Excel (CSV)</button>`:`<button id="copy">${L('Copy backup','बॅकअप कॉपी करा')}</button>`}</div>
+ <label>${L('Restore from a backup file','बॅकअप फाईलमधून परत आणा')}<input id="imp" type="file" accept=".json,application/json"></label><p class="small">${L('The backup includes photos. Orders already in the app are not overwritten.','बॅकअपमध्ये फोटोसुद्धा येतात. App मध्ये आधीच असलेल्या ऑर्डर बदलल्या जात नाहीत.')}</p>
+ <h2>${L('Install app','App install करा')}</h2>${installHTML()}`;
+ $('#saveShop').onclick=async()=>{try{settings.shop=$('#shop').value.trim();await saveSettings();toast(L('Name saved','नाव Save झाले'))}catch(e){toast(L('Not saved','Save झाले नाही'))}};
+ if(downloads){$('#json').onclick=async()=>saveFile('gold-orders-'+today()+'.json',await backup());
+  $('#csv').onclick=()=>{const k=['no','date','customer','phone','design','type','weight','size','purity','delivery','status','notes','karigar','sentDate','sentWt','recvDate','recvWt'];
+   const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+   saveFile('gold-orders-'+today()+'.csv','\ufeff'+[k.join(','),...orders.map(o=>k.map(f=>q(o[f])).join(','))].join('\n'))}}
+ else $('#copy').onclick=async()=>navigator.clipboard.writeText(await backup()).then(()=>toast(L('Copied','कॉपी झाले')),()=>toast(L('Copy failed','कॉपी झाले नाही')));
+ $('#imp').onchange=e=>restore(e.target.files[0]);
+ const ib=$('#install');if(ib)ib.onclick=async()=>{const p=installEvent;installEvent=null;await p.prompt();render()};
+}
+/* backup carries the photos themselves, so it can move to another phone or site */
+async function backup(){let missed=0;const list=[];
+ for(const o of orders){const photos=[];for(const p of o.photos||[]){if(p.data){photos.push({data:p.data});continue}
+   try{const i=await loadImg(src(p)),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);photos.push({data:c.toDataURL('image/jpeg',.85)})}catch(e){missed++}}
+  list.push({...o,photos})}
+ if(missed)toast(missed+L(' photos could not be added to the backup',' फोटो बॅकअपमध्ये आले नाहीत'));
+ return JSON.stringify({orders:list,settings})}
+async function restore(file){if(!file)return;
+ try{const d=JSON.parse(await file.text());let n=0,bad=0;
+  for(const{id,...o}of d.orders){if(typeof id!=='string'||!/^[\w-]+$/.test(id)||id==='_settings'||!STATUS[o.status]||orders.some(x=>x.id===id))continue;
+   try{const photos=[];for(const p of o.photos||[]){if(typeof p.data!=='string'||!p.data.startsWith('data:image/'))continue;
+      if(local)photos.push({data:p.data});else{const[h,b]=p.data.split(',');const up=await assets.upload(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'image/jpeg'}),{type:h.slice(5,h.indexOf(';'))});photos.push({id:up.id})}}
+    await store.put(id,{...o,photos});n++}catch(e){bad++}}
+  const s=d.settings||{};if(!settings.shop&&s.shop)settings.shop=String(s.shop);
+  if(Array.isArray(s.types))settings.types=[...new Set([...types(),...s.types.filter(t=>typeof t==='string')])];
+  await saveSettings();render();
+  toast(n+L(' orders restored',' ऑर्डर परत आणल्या')+(bad?' · '+bad+L(' failed',' झाल्या नाहीत'):''))
+ }catch(x){toast(L('Could not read this backup file','ही बॅकअप फाईल वाचता आली नाही'))}}
+
+/* install and offline */
+let installEvent=null;
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installHTML(){
+ if(window.claude)return`<p class="box">${L('Install works on your own website (for example GitHub Pages), not inside Claude.','Install तुमच्या स्वतःच्या website वर (उदा. GitHub Pages) चालतं, Claude च्या आत नाही.')}</p>`;
+ if(installed())return`<p class="box">${L('The app is installed.','App install झालेलं आहे.')}</p>`;
+ if(installEvent)return`<div class="row"><button class="primary" id="install">${L('Install web app','Web App Install करा')}</button></div>`;
+ return`<p class="box">${L('Android Chrome: menu ⋮ → “Install app” or “Add to Home screen”. iPhone Safari: Share → “Add to Home Screen”.','Android Chrome: मेनू ⋮ → “Install app” किंवा “Add to Home screen”. iPhone Safari: Share → “Add to Home Screen”.')}</p>`}
+const browserDownloads={async save({filename,data}){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+if(!window.claude){
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(view==='settings')render()});
+ addEventListener('appinstalled',()=>{installEvent=null;if(view==='settings')render()});
+ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* actions */
+$('#app').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,o=orders.find(x=>x.id===current);
+ if(d.open)go('detail',d.open);
+ else if(d.edit)startForm(orders.find(x=>x.id===d.edit));
+ else if(d.delid){if(armed!==d.delid){armed=d.delid;$('#list').innerHTML=listHTML();return}
+  const x=orders.find(q=>q.id===d.delid);try{armed=null;await store.del(x.id);dropPhotos(x.photos,x.id);render();toast(L('Order deleted','ऑर्डर डिलीट झाली'))}catch(err){toast(L('Not deleted','डिलीट झाली नाही'))}}
+ else if(d.tadd){const v=validType($('#tnew').value);if(v&&await setTypes([...types(),v]))render()}
+ else if(d.tsave){const i=+d.tsave,old=types()[i],raw=$('#t'+i).value.trim();if(raw===typeName(old))return;const v=validType(raw);
+  if(v&&await setTypes(types().map((t,j)=>j===i?v:t))){for(const{id,...x}of orders.filter(q=>q.type===old))try{await store.put(id,{...x,type:v})}catch(err){}render();toast(L('Type updated','प्रकार बदलला'))}}
+ else if(d.tdel){const i=+d.tdel;if(armed!=='t'+i){armed='t'+i;render();return}armed=null;if(await setTypes(types().filter((t,j)=>j!==i)))render()}
+ else if(d.filter){filter=filter===d.filter?'all':d.filter;render()}
+ else if(d.rm){const[p]=draft.photos.splice(+d.rm,1);if(p.id)draft.removed.push(p);pics()}
+ else if(d.img)showSlip(d.img);
+ else if(d.status){const{id,...rest}=o;rest.status=d.status;if(d.status==='karigar'&&!rest.sentDate)rest.sentDate=today();if(d.status==='ready'&&rest.sentDate&&!rest.recvDate){rest.recvDate=today()}
+  try{await store.put(id,rest);toast(d.status==='karigar'||d.status==='ready'?L('Status changed. Add the weight in Edit.','स्टेटस बदलले. वजन Edit मध्ये भरा.'):L('Status changed','स्टेटस बदलले'))}catch(x){toast(L('Change not saved','बदल Save झाला नाही'))}}
+ else if(d.act==='lang')toggleLang();
+ else if(d.act==='edit')startForm(o);
+ else if(d.act==='copy')startForm(o,true);
+ else if(d.act==='cancel')go(draft.id?'detail':'home');
+ else if(d.act==='del'){if(!confirmDel){confirmDel=true;render();return}
+  try{const ph=o.photos,id=o.id;view='home';await store.del(id);dropPhotos(ph,id);toast(L('Order deleted','ऑर्डर डिलीट झाली'))}catch(x){toast(L('Not deleted','डिलीट झाली नाही'))}}
+});
+$('#nHome').onclick=()=>{filter='all';go('home')};
+$('#nAdd').onclick=()=>store&&startForm();
+$('#nMore').onclick=()=>store&&go('more');
+$('#nSet').onclick=()=>store&&go('settings');
+init();
+</script>
+</body>
+</html>
