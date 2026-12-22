@@ -54,12 +54,21 @@ nav button{flex:1;padding-inline:4px}
 #overlay{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 24px;z-index:20}
 #overlay img{display:block;width:100%;max-width:520px;margin:12px auto;border:1px solid var(--line)}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;background:var(--fg);color:var(--bg);padding:10px;border-radius:8px;text-align:center;z-index:30}
+#cropper{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;text-align:center}
+#cStage{position:relative;display:inline-block;overflow:hidden;margin-bottom:12px;line-height:0;max-width:100%}
+#cImg{max-width:100%;max-height:62vh;user-select:none}
+#cBox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.55);touch-action:none;cursor:move}
+#cBox i{position:absolute;width:32px;height:32px;border:5px solid #f0ce74}
+#cBox i[data-h=nw]{left:-2px;top:-2px;border-width:5px 0 0 5px}#cBox i[data-h=ne]{right:-2px;top:-2px;border-width:5px 5px 0 0}
+#cBox i[data-h=sw]{left:-2px;bottom:-2px;border-width:0 0 5px 5px}#cBox i[data-h=se]{right:-2px;bottom:-2px;border-width:0 5px 5px 0}
+.photos figure .cropbtn{top:auto;bottom:4px;right:4px;left:4px}
+.auto{display:flex;align-items:center;gap:8px;font-size:1rem}.auto input{width:auto}
 </style>
 </head>
 <body>
 <main id="app"><h1>Gold Order Book</h1><p class="small">Loading…</p></main>
 <nav><button id="nHome">Orders</button><button id="nAdd" class="primary">+ New</button><button id="nMore">Accounts</button><button id="nSet">Settings</button></nav>
-<div id="overlay" hidden></div><div id="toast" role="status" hidden></div>
+<div id="overlay" hidden></div><div id="cropper" hidden></div><div id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -172,16 +181,17 @@ async function addTypeInForm(){const v=validType($('#newTypeName').value);if(!v)
  if(await setTypes([...types(),v])){draft.type=v;form($('#app'));toast(L('New type added','नवीन प्रकार जोडला'))}}
 
 /* form */
-function nextNo(){return'GJ-'+String(orders.reduce((m,o)=>Math.max(m,+String(o.no).replace(/\D/g,'')||0),0)+1).padStart(4,'0')}
+function nextNo(){return'GJ-'+String(orders.reduce((m,o)=>Math.max(m,+(/^GJ-(\d+)$/i.exec(o.no)?.[1]||0)),0)+1).padStart(4,'0')}
 function startForm(o,copy){
  draft=o&&!copy?{...o,photos:[...(o.photos||[])],removed:[]}:{...(o||{}),id:null,no:null,date:today(),status:'new',delivery:'',sentDate:'',sentWt:'',recvDate:'',recvWt:'',photos:[],removed:[]};
- if(!o)Object.assign(draft,{type:types()[0]||'',purity:PURITY[1]});go('form')}
+ if(!o)Object.assign(draft,{type:types()[0]||'',purity:PURITY[1]});draft.origNo=draft.no;draft.autoNo=true;go('form')}
 const field=(k,label,type='text',extra='')=>`<label ${extra}>${label}<input id="f_${k}" name="${k}" type="${type}" ${type==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(draft[k])}"></label>`;
 const select=(k,label,opts)=>`<label>${label}<select id="f_${k}" name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${draft[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const typeName=v=>{const i=TYPES.indexOf(v);return lang==='en'&&i>=0?TYPE_EN[i]:v};
 const purityName=v=>lang==='en'?String(v).replace('चांदी','Silver'):v;
 function form(a){
  a.innerHTML=`<h1>${draft.id?L('Edit order','ऑर्डर Edit'):L('New order','नवीन ऑर्डर')}</h1><form id="f" novalidate>
+ <h2>${L('Order no.','ऑर्डर नं.')}</h2><div class="row"><input id="f_no" name="no" maxlength="20" aria-label="${L('Order no.','ऑर्डर नं.')}" value="${esc(draft.autoNo?draft.origNo||nextNo():draft.no)}" ${draft.autoNo?'disabled':''}><label class="auto"><input id="autoNo" type="checkbox" ${draft.autoNo?'checked':''}> ${L('Auto number','आपोआप नंबर')}</label></div>
  <h2>${L('Customer and design','ग्राहक आणि डिझाईन')}</h2><div class="grid">${field('customer',L('Customer name *','Customer नाव *'),'text','class="full"')}${field('phone',L('WhatsApp mobile','WhatsApp मोबाईल'),'tel','class="full"')}
  ${field('design',L('Gold design name','Gold Design नाव'),'text','class="full"')}${select('type',L('Design type','डिझाईन प्रकार'),[...new Set([...types(),draft.type].filter(Boolean))].map(v=>[v,typeName(v)]).concat([[ADD,L('+ Create new type','+ नवीन प्रकार बनवा')]]))}${select('purity',L('Purity','शुद्धता'),PURITY.map(v=>[v,purityName(v)]))}${field('weight',L('Weight (gm) *','वजन (ग्रॅम) *'),'number')}${field('size',L('Size','साईझ'))}
  <div class="full row" id="newType" hidden><input id="newTypeName" maxlength="40" placeholder="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}" aria-label="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}"><button type="button" id="addType">${L('Add','जोडा')}</button></div>
@@ -192,20 +202,53 @@ function form(a){
  ${select('status',L('Status','स्टेटस'),Object.entries(STATUS))}</div>
  <p class="row"><button type="button" data-act="cancel">${L('Cancel','रद्द')}</button><button class="primary" id="save">${L('Save','Save करा')}</button></p></form>`;
  const f=$('#f');
- f.oninput=e=>{const t=e.target;if(!t.name)return;draft[t.name]=t.value;if(t.name==='type'){$('#newType').hidden=t.value!==ADD}};
+ f.oninput=e=>{const t=e.target;if(!t.name||t.type==='file')return;draft[t.name]=t.value;if(t.name==='type'){$('#newType').hidden=t.value!==ADD}};
  f.onsubmit=e=>{e.preventDefault();save()};
  $('#file').onchange=async e=>{for(const file of [...e.target.files]){if(draft.photos.length>=4){toast(L('Maximum 4 photos','४ पेक्षा जास्त फोटो नाहीत'));break}
-   try{const blob=await shrink(file);draft.photos.push({blob,data:await dataURL(blob)})}catch(x){toast(L('Could not open this photo. Choose JPG/PNG.','हा फोटो उघडता आला नाही. JPG/PNG निवडा.'))}}e.target.value='';pics()};
+   try{const full=await dataURL(await shrink(file)),data=await cropPhoto(full);if(data)draft.photos.push({blob:toBlob(data),data})}catch(x){toast(L('Could not open this photo. Choose JPG/PNG.','हा फोटो उघडता आला नाही. JPG/PNG निवडा.'))}}e.target.value='';pics()};
  pics();
  $('#addType').onclick=addTypeInForm;
+ $('#autoNo').onchange=e=>{const i=$('#f_no'),auto=draft.autoNo=e.target.checked;i.disabled=auto;draft.no=draft.origNo;i.value=draft.origNo||nextNo();if(!auto){draft.no=i.value;i.focus();i.select()}};
 }
-function pics(){const p=$('#pics');if(p)p.innerHTML=draft.photos.map((x,i)=>`<figure><img src="${esc(src(x))}" alt="${L('Photo','फोटो')} ${i+1}"><button type="button" data-rm="${i}" aria-label="${L('Remove photo','फोटो काढा')}">×</button></figure>`).join('')}
+function pics(){const p=$('#pics');if(p)p.innerHTML=draft.photos.map((x,i)=>`<figure><img src="${esc(src(x))}" alt="${L('Photo','फोटो')} ${i+1}"><button type="button" class="cropbtn" data-crop="${i}">${L('Crop','Crop')}</button><button type="button" data-rm="${i}" aria-label="${L('Remove photo','फोटो काढा')}">×</button></figure>`).join('')}
 const loadImg=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
 async function shrink(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u),max=1400,k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
 const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const toBlob=u=>new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+/* crop screen: resolves the new image, the same one for "full photo", or null when cancelled */
+async function cropPhoto(url){
+ let im=await loadImg(url),source=url;
+ return new Promise(done=>{const v=$('#cropper');let box,square=false;
+  v.innerHTML=`<div class="row"><button type="button" id="cCancel">${L('Cancel','रद्द')}</button><button type="button" id="cFull">${L('Full photo','पूर्ण फोटो')}</button><button type="button" class="primary" id="cOk">${L('Crop','Crop करा')}</button></div>
+  <p class="small">${L('Drag the box to move it. Drag a corner to resize.','चौकट ओढून हलवा. कोपरा ओढून लहान-मोठी करा.')}</p>
+  <div id="cStage"><img id="cImg" alt="${L('Photo to crop','Crop करायचा फोटो')}"><div id="cBox">${['nw','ne','sw','se'].map(h=>`<i data-h="${h}"></i>`).join('')}</div></div>
+  <div class="row"><button type="button" id="cFree">${L('Free','मोकळं')}</button><button type="button" id="cSq">${L('Square','चौरस')}</button><button type="button" id="cRot">${L('Rotate','फिरवा')} ⟳</button></div>`;
+  v.hidden=false;const img=$('#cImg'),el=$('#cBox');
+  const draw=()=>Object.assign(el.style,{left:box.x*100+'%',top:box.y*100+'%',width:box.w*100+'%',height:box.h*100+'%'});
+  const reset=()=>{let w=.9,h=.9;if(square){const s=Math.min(im.width,im.height)*.9;w=s/im.width;h=s/im.height}box={x:(1-w)/2,y:(1-h)/2,w,h};draw();$('#cSq').className=square?'primary':'';$('#cFree').className=square?'':'primary'};
+  const show=()=>{img.src=source;reset()};show();
+  const end=r=>{v.hidden=true;v.innerHTML='';done(r)};
+  $('#cCancel').onclick=()=>end(null);$('#cFull').onclick=()=>end(source);
+  $('#cFree').onclick=()=>{square=false;reset()};$('#cSq').onclick=()=>{square=true;reset()};
+  $('#cRot').onclick=async()=>{const c=document.createElement('canvas');c.width=im.height;c.height=im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);source=c.toDataURL('image/jpeg',.9);im=await loadImg(source);show()};
+  $('#cOk').onclick=()=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(box.w*im.width));c.height=Math.max(1,Math.round(box.h*im.height));
+   c.getContext('2d').drawImage(im,box.x*im.width,box.y*im.height,box.w*im.width,box.h*im.height,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.88))};
+  el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);const h=e.target.dataset.h,b={...box},sx=e.clientX,sy=e.clientY,W=img.clientWidth,H=img.clientHeight,min=50;
+   const clamp=(n,a,z)=>Math.max(a,Math.min(z,n));
+   el.onpointermove=m=>{const dx=(m.clientX-sx)/W,dy=(m.clientY-sy)/H;
+    if(!h){box={...b,x:clamp(b.x+dx,0,1-b.w),y:clamp(b.y+dy,0,1-b.h)};return draw()}
+    const left=h[1]==='w',up=h[0]==='n',ax=left?b.x+b.w:b.x,ay=up?b.y+b.h:b.y,mw=left?ax:1-ax,mh=up?ay:1-ay;
+    let w=clamp(b.w+(left?-dx:dx),min/W,mw),ht=clamp(b.h+(up?-dy:dy),min/H,mh);
+    if(square){const side=Math.min(Math.max(w*W,ht*H),mw*W,mh*H);w=side/W;ht=side/H}
+    box={x:left?ax-w:ax,y:up?ay-ht:ay,w,h:ht};draw()};
+   el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null}};
+ })}
 async function save(){
  const d=draft;
  if(!String(d.customer||'').trim())return toast(L('Enter customer name','Customer नाव भरा'));
+ const no=d.autoNo?d.origNo||nextNo():String(d.no||'').trim();
+ if(!no)return toast(L('Enter the order number','ऑर्डर नंबर भरा'));
+ if(orders.some(o=>o.id!==d.id&&String(o.no).toLowerCase()===no.toLowerCase()))return toast(L('This order number is already used','हा ऑर्डर नंबर आधीच वापरला आहे'));
  if(d.type===ADD)return toast(L('Add the new design type first','आधी नवीन डिझाईन प्रकार जोडा'));
  if(!num(d.weight))return toast(L('Enter weight','वजन भरा'));
  const btn=$('#save');btn.disabled=true;btn.textContent=L('Saving…','Save होत आहे…');
@@ -213,7 +256,7 @@ async function save(){
   for(let i=0;i<d.photos.length;i++){const p=d.photos[i];if(!p.blob)continue;
    if(local)d.photos[i]={data:p.data};
    else{if(!assets)throw new Error('photo');const up=await assets.upload(p.blob,{type:'image/jpeg'});d.photos[i]={id:up.id}}}
-  const{id,removed,...o}=d;o.no=o.no||nextNo();o.customer=o.customer.trim();
+  const{id,removed,autoNo,origNo,...o}=d;o.no=no;o.customer=o.customer.trim();
   const key=id||'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   await store.put(key,o);if(!orders.some(x=>x.id===key))orders.push({...o,id:key});dropPhotos(removed,key);toast(L('Order saved','ऑर्डर Save झाली'));go('detail',key);
  }catch(e){btn.disabled=false;btn.textContent=L('Save','Save करा');toast(e.message==='photo'?L('Photos cannot be uploaded here. Remove the photo and save.','इथे फोटो अपलोड करता येत नाही. फोटो काढून Save करा.'):L('Not saved. Check internet/storage and try again.','Save झाली नाही. इंटरनेट/जागा तपासून पुन्हा दाबा.'))}
@@ -310,11 +353,11 @@ async function showSlip(kind,index=0,side='auto'){
   ${n?`<p class="small">${L('Move the text:','Text ची जागा बदला:')}</p><div class="row">${Object.entries(SIDES).map(([k,t])=>`<button data-side="${k}" class="${k===side?'primary':''}">${t}</button>`).join('')}</div>`:''}
   <p class="note">${L('Tap Download, or press and hold the image, then send it on WhatsApp.','Download दाबा किंवा फोटोवर बोट दाबून धरा, मग WhatsApp वर पाठवा.')}</p>`;
   v.hidden=false;$('#close').onclick=()=>v.hidden=true;
-  if($('#share'))$('#share').onclick=()=>{const f=new File([blob],`${o.no}.jpg`,{type:'image/jpeg'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast(L('Use Download instead','Download वापरा'))};
+  if($('#share'))$('#share').onclick=()=>{const f=new File([blob],`${String(o.no).replace(/[^\w-]+/g,'-')}.jpg`,{type:'image/jpeg'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast(L('Use Download instead','Download वापरा'))};
   $('#slang').onclick=async()=>{await toggleLang();showSlip(kind,index,side)};
   v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>showSlip(kind,+b.dataset.i,side));
   v.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>showSlip(kind,index,b.dataset.side));
-  if(downloads)$('#dl').onclick=()=>saveFile(`${o.no}-${kind}-${index+1}.jpg`,blob);
+  if(downloads)$('#dl').onclick=()=>saveFile(`${String(o.no).replace(/[^\w-]+/g,'-')}-${kind}-${index+1}.jpg`,blob);
  }catch(e){toast(L('Could not make the slip. Try again.','स्लिप बनली नाही. पुन्हा प्रयत्न करा.'))}
 }
 async function saveFile(filename,data){try{await downloads.save({filename,data});toast(L('Downloaded','Download झाले'))}catch(e){if(e.code!=='declined')toast(L('Download failed','Download झाले नाही'))}}
@@ -392,6 +435,7 @@ $('#app').addEventListener('click',async e=>{
  else if(d.tdel){const i=+d.tdel;if(armed!=='t'+i){armed='t'+i;render();return}armed=null;if(await setTypes(types().filter((t,j)=>j!==i)))render()}
  else if(d.filter){filter=filter===d.filter?'all':d.filter;render()}
  else if(d.rm){const[p]=draft.photos.splice(+d.rm,1);if(p.id)draft.removed.push(p);pics()}
+ else if(d.crop){const form_=draft,old=form_.photos[+d.crop];try{const data=await cropPhoto(src(old));const i=form_.photos.indexOf(old);if(data&&data!==src(old)&&i>=0){if(old.id)form_.removed.push(old);form_.photos[i]={blob:toBlob(data),data};pics()}}catch(err){toast(L('Could not crop this photo','हा फोटो crop करता आला नाही'))}}
  else if(d.img)showSlip(d.img);
  else if(d.status){const{id,...rest}=o;rest.status=d.status;if(d.status==='karigar'&&!rest.sentDate)rest.sentDate=today();if(d.status==='ready'&&rest.sentDate&&!rest.recvDate){rest.recvDate=today()}
   try{await store.put(id,rest);toast(d.status==='karigar'||d.status==='ready'?L('Status changed. Add the weight in Edit.','स्टेटस बदलले. वजन Edit मध्ये भरा.'):L('Status changed','स्टेटस बदलले'))}catch(x){toast(L('Change not saved','बदल Save झाला नाही'))}}
