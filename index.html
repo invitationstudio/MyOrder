@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f4c43">
+<meta name="theme-color" content="#560a1a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Gold Order Manager</title>
 <meta name="claude:search" content="Jewellery order book in English and Marathi for a gold shop or goldsmith. Add, edit and delete orders with photos, track metal given to and received from the karigar, and make order slips as images to share on WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Yatra+One&family=Poppins:wght@400;500;600&family=Playfair+Display:wght@700&family=Tiro+Devanagari+Marathi&display=swap">
 <style>
 /* Layout: single phone column, order book list, bottom tab bar */
 :root{--bg:#f3f5f4;--card:#fff;--fg:#17211e;--mute:#5d6b66;--line:#d8dedb;--brand:#0f4c43;--on-brand:#fff;--gold:#a87b0c;--gold-soft:#f6ecd0;--bad:#b3261e;--ok:#1c7a45}
@@ -63,12 +63,56 @@ nav button{flex:1;padding-inline:4px}
 #cBox i[data-h=sw]{left:-2px;bottom:-2px;border-width:0 0 5px 5px}#cBox i[data-h=se]{right:-2px;bottom:-2px;border-width:0 5px 5px 0}
 .photos figure .cropbtn{top:auto;bottom:4px;right:4px;left:4px}
 .auto{display:flex;align-items:center;gap:8px;font-size:1rem}.auto input{width:auto}
+/* theme: maroon velvet and gold, taken from the shop logo */
+:root{--bg:#fbf6ee;--card:#fffdf9;--fg:#2b1216;--mute:#7a5f60;--line:#eadcc0;--brand:#6e0f22;--on-brand:#ffe9ae;--gold:#96690a;--gold-soft:#fbeec8;--bad:#b3261e;--shadow:0 6px 18px rgba(92,20,30,.09);--maroon:linear-gradient(135deg,#8c1830,#560a1a 60%,#3a0510);--foil:linear-gradient(100deg,#b9820f,#f7dc8a 35%,#c9951f 60%,#fbe7a2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17090c;--card:#241014;--fg:#f8ead9;--mute:#bfa39d;--line:#4a252a;--brand:#e9bd55;--on-brand:#2b0810;--gold:#e9bd55;--gold-soft:#3d2a10;--bad:#ff9a90;--shadow:0 6px 18px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17090c;--card:#241014;--fg:#f8ead9;--mute:#bfa39d;--line:#4a252a;--brand:#e9bd55;--on-brand:#2b0810;--gold:#e9bd55;--gold-soft:#3d2a10;--bad:#ff9a90;--shadow:0 6px 18px rgba(0,0,0,.4);color-scheme:dark}
+body{font-family:Poppins,Mukta,system-ui,sans-serif;font-size:15px;background:radial-gradient(120% 50% at 50% 0,var(--gold-soft),transparent) no-repeat,var(--bg);min-height:100vh}
+h1,.brand h1{font:700 1.45rem 'Playfair Display','Tiro Devanagari Marathi',serif;color:var(--brand)}
+h2{display:flex;align-items:center;gap:10px;font:700 1rem 'Playfair Display','Tiro Devanagari Marathi',serif;margin:22px 0 10px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.brand{background:var(--maroon);border:1px solid #d9ac45;border-radius:22px;padding:14px;box-shadow:var(--shadow),inset 0 0 0 4px rgba(247,220,138,.12);margin-bottom:10px}
+.brand h1{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1.55rem;line-height:1.35}
+.logo{width:84px;height:84px;border:2px solid #f0ce74}
+.lang{display:flex;justify-content:flex-end;margin:0 0 10px}.lang button{font-size:.8rem;padding:5px 14px;border-radius:99px}
+button,.btn{font-family:inherit;font-size:.95rem;border-radius:12px;min-height:44px;transition:transform .12s,box-shadow .12s}
+button:active,.btn:active{transform:scale(.97)}
+.primary{background:var(--maroon);color:#ffe9ae;border-color:#c99a2e;box-shadow:0 4px 12px rgba(110,15,34,.3)}
+input,select,textarea{border-radius:12px;min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);outline:0}
+.card,.box{border-radius:18px;box-shadow:var(--shadow)}
+.card{padding:10px;border-top:3px solid #d4a53c}.card .order{box-shadow:none;background:none}
+.thumb{width:76px;height:76px;border-radius:14px;border:2px solid var(--line)}
+.stats button{border-radius:16px;box-shadow:var(--shadow);font-size:.72rem}.stats b{font:700 1.5rem 'Playfair Display',serif;color:var(--brand)}
+.stats button[aria-pressed=true]{background:var(--foil);color:#3a0510}.stats button[aria-pressed=true] b{color:#3a0510}
+.pill{background:var(--foil);color:#3a0510}
+dd{font-weight:600}dl{row-gap:8px}
+.note{border-left:0;border:1px solid var(--line);border-radius:12px}
+#search{border-radius:99px;padding-inline:18px}
+.photos.big img{background:var(--card);border:1px solid var(--line);border-radius:18px;cursor:zoom-in}
+nav{background:var(--maroon);border-top:2px solid #d4a53c;box-shadow:0 -6px 20px rgba(40,0,8,.25)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#f1d9b0;font-size:.72rem;box-shadow:none}
+nav button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+nav button.primary,nav button.on{background:var(--foil);color:#3a0510}
+#nHome{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h16v18H4zM7 7v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z' fill-rule='evenodd'/%3E%3C/svg%3E")}
+#nAdd{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z'/%3E%3C/svg%3E")}
+#nMore{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h4v9H3zm7-9h4v18h-4zm7 6h4v12h-4z'/%3E%3C/svg%3E")}
+#nSet{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h9V3h3v2h6v2h-6v2h-3V7H3zm0 6h3V9h3v2h12v2H9v2H6v-2H3zm0 6h11v-2h3v2h4v2h-4v2h-3v-2H3z'/%3E%3C/svg%3E")}
+#toast{bottom:96px;border-radius:14px}
+.check{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--fg);min-height:44px}
+.check input{appearance:none;width:48px;height:28px;min-height:0;flex:none;border-radius:99px;background:var(--line);position:relative;padding:0;border:0;cursor:pointer}
+.check input::after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:#fff;transition:left .15s}
+.check input:checked{background:#8c1830}.check input:checked::after{left:23px}
+#viewer{position:fixed;inset:0;z-index:28;background:#0b0305;overflow:hidden;touch-action:none}
+#viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#viewer .bar{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"><h1>Gold Order Book</h1><p class="small">Loading…</p></main>
-<nav><button id="nHome">Orders</button><button id="nAdd" class="primary">+ New</button><button id="nMore">Accounts</button><button id="nSet">Settings</button></nav>
-<div id="overlay" hidden></div><div id="cropper" hidden></div><div id="toast" role="status" hidden></div>
+<nav><button id="nHome">Orders</button><button id="nAdd">+ New</button><button id="nMore">Accounts</button><button id="nSet">Settings</button></nav>
+<div id="overlay" hidden></div><div id="cropper" hidden></div><div id="viewer" hidden></div><div id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -94,7 +138,7 @@ const LOGO=`<img class="logo" alt="Gold Jewellery Order App" src="data:image/jpe
 const brand=t=>`<div class="brand">${LOGO}<h1>${t}</h1></div>`;
 
 /* language */
-const langBtn=()=>`<p><button data-act="lang">${lang==='en'?'मराठीत बदला':'Switch to English'}</button></p>`;
+const langBtn=()=>`<p class="lang"><button data-act="lang">${lang==='en'?'मराठीत बदला':'Switch to English'}</button></p>`;
 function applyLang(){lang=settings.lang==='mr'?'mr':'en';STATUS=STATUSES[lang];document.documentElement.lang=lang;
  $('#nHome').textContent=L('Orders','ऑर्डर्स');$('#nAdd').textContent=L('+ New','+ नवीन');$('#nMore').textContent=L('Accounts','हिशोब')}
 async function toggleLang(){settings.lang=lang==='en'?'mr':'en';applyLang();render();try{await store.put('_settings',{...settings})}catch(e){}}
@@ -126,6 +170,7 @@ async function init(){
 /* views */
 function render(){
  if(!store)return;
+ for(const[id,v]of[['nHome','home'],['nAdd','form'],['nMore','more'],['nSet','settings']])$('#'+id).className=view===v?'on':'';
  const a=$('#app');
  if(view==='home')home(a);else if(view==='detail')detail(a);else if(view==='form')form(a);else if(view==='settings')setup(a);else more(a);
 }
@@ -161,7 +206,7 @@ function detail(a){
  const o=orders.find(x=>x.id===current);if(!o){view='home';return home(a)}
  const sent=num(o.sentWt),rec=num(o.recvWt);
  a.innerHTML=`<h1>${esc(o.customer)}</h1><p><span class="pill">${STATUS[o.status]}</span> ${due(o)} ${o.phone?`<span class="small">${L('Mobile','मोबाईल')}: ${esc(o.phone)}</span>`:''}</p>
- <div class="photos big">${(o.photos||[]).map(p=>`<figure><img src="${esc(src(p))}" alt="${L('Design photo','डिझाईन फोटो')}"></figure>`).join('')}</div>
+ <div class="photos big">${(o.photos||[]).map(p=>`<figure><img src="${esc(src(p))}" alt="${L('Design photo','डिझाईन फोटो')}" data-zoom="1"></figure>`).join('')}</div>${o.photos?.length?`<p class="small">${L('Tap a photo to zoom.','Zoom करण्यासाठी फोटोवर दाबा.')}</p>`:''}
  <h2>${L('Order details','ऑर्डर तपशील')}</h2><div class="box">${rows(info(o))}</div>
  <h2>${L('Karigar: metal given / received','कारागीर: माल दिला / आला')}</h2><div class="box">${rows([[L('Karigar','कारागीर'),o.karigar||'—'],[L('Given date','दिल्याची तारीख'),dmy(o.sentDate)],[L('Given weight','दिलेले वजन'),sent?g(sent):'—'],[L('Received date','आल्याची तारीख'),dmy(o.recvDate)],[L('Received weight','आलेले वजन'),rec?g(rec):'—'],[L('Difference (loss)','फरक (घट)'),sent&&rec?g(sent-rec):'—']])}</div>
  <h2>${L('Change status','स्टेटस बदला')}</h2><div class="row">${Object.entries(STATUS).map(([k,v])=>`<button data-status="${k}" class="${o.status===k?'primary':''}">${v}</button>`).join('')}</div>
@@ -200,7 +245,8 @@ const purityName=v=>lang==='en'?String(v).replace('चांदी','Silver'):v;
 function form(a){
  a.innerHTML=`<h1>${draft.id?L('Edit order','ऑर्डर Edit'):L('New order','नवीन ऑर्डर')}</h1><form id="f" novalidate>
  <h2>${L('Order no.','ऑर्डर नं.')}</h2><div class="row"><input id="f_no" name="no" maxlength="20" aria-label="${L('Order no.','ऑर्डर नं.')}" value="${esc(draft.autoNo?draft.origNo||nextNo():draft.no)}" ${draft.autoNo?'disabled':''}><label class="auto"><input id="autoNo" type="checkbox" ${draft.autoNo?'checked':''}> ${L('Auto number','आपोआप नंबर')}</label></div>
- <h2>${L('Customer and design','ग्राहक आणि डिझाईन')}</h2><div class="grid">${field('customer',L('Customer name *','Customer नाव *'),'text','class="full"')}${field('phone',L('WhatsApp mobile','WhatsApp मोबाईल'),'tel','class="full"')}
+ <h2>${L('Customer and design','ग्राहक आणि डिझाईन')}</h2><div class="grid">${field('customer',L('Customer name *','Customer नाव *'),'text','class="full"')}<label class="check full"><input id="showName" type="checkbox" ${draft.hideName?'':'checked'}> ${L('Print customer name on slip','स्लिपवर ग्राहकाचं नाव छापा')}</label>
+ ${field('phone',L('WhatsApp mobile','WhatsApp मोबाईल'),'tel','class="full"')}
  ${field('design',L('Gold design name','Gold Design नाव'),'text','class="full"')}${select('type',L('Design type','डिझाईन प्रकार'),[...new Set([...types(),draft.type].filter(Boolean))].map(v=>[v,typeName(v)]).concat([[ADD,L('+ Create new type','+ नवीन प्रकार बनवा')]]))}${select('purity',L('Melting / Purity','मेल्टिंग / शुद्धता'),[...new Set([...melts(),draft.purity].filter(Boolean))].map(v=>[v,purityName(v)]).concat([[ADD,L('+ Add new melting','+ नवीन मेल्टिंग')]]))}${field('weight',L('Weight (gm) *','वजन (ग्रॅम) *'),'number')}${field('size',L('Size','साईझ'))}
  <div class="full row" id="newMelt" hidden><input id="newMeltName" maxlength="20" placeholder="${L('New melting, e.g. 92','नवीन मेल्टिंग, उदा. 92')}" aria-label="${L('New melting','नवीन मेल्टिंग')}"><button type="button" id="addMelt">${L('Add','जोडा')}</button></div>
  <div class="full row" id="newType" hidden><input id="newTypeName" maxlength="40" placeholder="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}" aria-label="${L('New design type name','नवीन डिझाईन प्रकाराचं नाव')}"><button type="button" id="addType">${L('Add','जोडा')}</button></div>
@@ -211,7 +257,7 @@ function form(a){
  ${select('status',L('Status','स्टेटस'),Object.entries(STATUS))}</div>
  <p class="row"><button type="button" data-act="cancel">${L('Cancel','रद्द')}</button><button class="primary" id="save">${L('Save','Save करा')}</button></p></form>`;
  const f=$('#f');
- f.oninput=e=>{const t=e.target;if(!t.name||t.type==='file')return;draft[t.name]=t.value;if(t.name==='type'){$('#newType').hidden=t.value!==ADD}if(t.name==='purity'){$('#newMelt').hidden=t.value!==ADD}};
+ f.oninput=e=>{const t=e.target;if(t.id==='showName'){draft.hideName=!t.checked;return}if(!t.name||t.type==='file')return;draft[t.name]=t.value;if(t.name==='type'){$('#newType').hidden=t.value!==ADD}if(t.name==='purity'){$('#newMelt').hidden=t.value!==ADD}};
  f.onsubmit=e=>{e.preventDefault();save()};
  $('#file').onchange=async e=>{for(const file of [...e.target.files]){if(draft.photos.length>=4){toast(L('Maximum 4 photos','४ पेक्षा जास्त फोटो नाहीत'));break}
    try{const full=await dataURL(await shrink(file)),data=await cropPhoto(full);if(data)draft.photos.push({blob:toBlob(data),data})}catch(x){toast(L('Could not open this photo. Choose JPG/PNG.','हा फोटो उघडता आला नाही. JPG/PNG निवडा.'))}}e.target.value='';pics()};
@@ -222,7 +268,7 @@ function form(a){
 }
 function pics(){const p=$('#pics');if(p)p.innerHTML=draft.photos.map((x,i)=>`<figure><img src="${esc(src(x))}" alt="${L('Photo','फोटो')} ${i+1}"><button type="button" class="cropbtn" data-crop="${i}">${L('Crop','Crop')}</button><button type="button" data-rm="${i}" aria-label="${L('Remove photo','फोटो काढा')}">×</button></figure>`).join('')}
 const loadImg=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
-async function shrink(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u),max=1400,k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u),max=3200,k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.93))}finally{URL.revokeObjectURL(u)}}
 const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 const toBlob=u=>new Blob([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 /* crop screen: resolves the new image, the same one for "full photo", or null when cancelled */
@@ -242,7 +288,7 @@ async function cropPhoto(url){
   $('#cFree').onclick=()=>{square=false;reset()};$('#cSq').onclick=()=>{square=true;reset()};
   $('#cRot').onclick=async()=>{const c=document.createElement('canvas');c.width=im.height;c.height=im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);source=c.toDataURL('image/jpeg',.9);im=await loadImg(source);show()};
   $('#cOk').onclick=()=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(box.w*im.width));c.height=Math.max(1,Math.round(box.h*im.height));
-   c.getContext('2d').drawImage(im,box.x*im.width,box.y*im.height,box.w*im.width,box.h*im.height,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.88))};
+   c.getContext('2d').drawImage(im,box.x*im.width,box.y*im.height,box.w*im.width,box.h*im.height,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.93))};
   el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);const h=e.target.dataset.h,b={...box},sx=e.clientX,sy=e.clientY,W=img.clientWidth,H=img.clientHeight,min=50;
    const clamp=(n,a,z)=>Math.max(a,Math.min(z,n));
    el.onpointermove=m=>{const dx=(m.clientX-sx)/W,dy=(m.clientY-sy)/H;
@@ -303,21 +349,21 @@ function backdrop(x,W,H,im,it,box){
  x.imageSmoothingQuality='high';x.drawImage(t,0,0,W,H);
  const fit=Math.min(box.w/it.w,box.h/it.h)*.94,s=Math.min(fit,Math.max(W/im.width,H/im.height)*1.5);
  const dw=im.width*s,dh=im.height*s;let dx=box.x+box.w/2-(it.x+it.w/2)*s,dy=box.y+box.h/2-(it.y+it.h/2)*s;
- const f=document.createElement('canvas');f.width=Math.round(dw);f.height=Math.round(dh);const fx=f.getContext('2d');fx.drawImage(im,0,0,f.width,f.height);
+ const f=document.createElement('canvas');f.width=Math.round(dw*2);f.height=Math.round(dh*2);const fx=f.getContext('2d');fx.imageSmoothingQuality='high';fx.drawImage(im,0,0,f.width,f.height);
  fx.globalCompositeOperation='destination-out';const m=Math.min(f.width,f.height)*.12;
  const fade=(ax,ay,bx,by,rx,ry,rw,rh)=>{const g=fx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'#000');g.addColorStop(1,'transparent');fx.fillStyle=g;fx.fillRect(rx,ry,rw,rh)};
  if(dx>1)fade(0,0,m,0,0,0,m,f.height);
  if(dx+dw<W-1)fade(f.width,0,f.width-m,0,f.width-m,0,m,f.height);
  if(dy>1)fade(0,0,0,m,0,0,f.width,m);
  if(dy+dh<H-1)fade(0,f.height,0,f.height-m,0,f.height-m,f.width,m);
- x.drawImage(f,dx,dy)}
-function shade(x,ax,ay,bx,by,rx,ry,rw,rh,solid){const g=x.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba(6,22,19,0)');g.addColorStop(solid,'rgba(6,22,19,.82)');g.addColorStop(1,'rgba(6,22,19,.92)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)}
+ x.drawImage(f,dx,dy,dw,dh)}
+function shade(x,ax,ay,bx,by,rx,ry,rw,rh,solid){const g=x.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba(36,3,10,0)');g.addColorStop(solid,'rgba(36,3,10,.82)');g.addColorStop(1,'rgba(36,3,10,.92)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)}
 /* order no. and dates on top; only the main values, large and bold */
 const shortPurity=v=>/चांदी/.test(v)?L('Silver 925','चांदी 925'):(String(v).match(/\((\d+)\)/)||[0,v])[1];
 async function makeSlip(o,kind,index=0,side='auto'){
  try{await Promise.all([document.fonts.load('700 34px Mukta','अA'),document.fonts.load('48px "Yatra One"','अA')])}catch(e){}
  const photo=o.photos?.[index];const im=photo?await loadImg(src(photo)):null;
- const W=1080,H=1350,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+ const W=1080,H=1350,R=2,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W*R;c.height=H*R;x.scale(R,R);
  const it=im&&findItem(im);if(side==='auto')side=im?autoSide(im,it):'bottom';
  const font=(px,w=700)=>x.font=`${w} ${px}px Mukta,sans-serif`;
  const wrap=(t,w)=>{const out=[];for(const para of String(t).split('\n')){let l='';for(const word of para.split(' ')){const n=l?l+' '+word:word;if(x.measureText(n).width<=w){l=n;continue}if(l)out.push(l);l='';for(const ch of word){if(x.measureText(l+ch).width>w){out.push(l);l=''}l+=ch}}out.push(l)}return out};
@@ -325,7 +371,7 @@ async function makeSlip(o,kind,index=0,side='auto'){
  const block=(t,px,w,color)=>{font(px);return wrap(t,w).map(s=>({s,px,color}))};
  const head=settings.shop?60:0,GOLD='#f0ce74';
  const left=[...block(o.no,52,480,'#fff'),...block([o.design,typeName(o.type)].filter(Boolean).join('  •  '),40,540,GOLD)];
- if(kind!=='karigar')left.push(...block(o.customer,36,540,'#fff'));
+ if(kind!=='karigar'&&!o.hideName)left.push(...block(o.customer,36,540,'#fff'));
  const right=[`${L('Order','ऑर्डर')}  ${dmy(o.date)}`,`${L('Delivery','डिलिव्हरी')}  ${dmy(o.delivery)}`];
  const tall=l=>l.reduce((s,r)=>s+r.px*1.3,0);
  const top=head+40+Math.max(tall(left),110)+20;
@@ -341,7 +387,7 @@ async function makeSlip(o,kind,index=0,side='auto'){
  if(column){px=side==='right'?W-pw-40:40;py=top+(H-top-height)/2;box={x:side==='right'?20:W-600,y:top,w:580,h:H-top-30}}
  else if(side==='top'){px=W/2;py=top;box={x:20,y:top+height+20,w:W-40,h:H-top-height-40}}
  else{px=W/2;py=H-height-30;box={x:20,y:top,w:W-40,h:py-top-20}}
- if(im)backdrop(x,W,H,im,it,box);else{x.fillStyle='#0f4c43';x.fillRect(0,0,W,H)}
+ if(im)backdrop(x,W,H,im,it,box);else{x.fillStyle='#560a1a';x.fillRect(0,0,W,H)}
  if(side==='right')shade(x,W-pw-240,0,W,0,W-pw-240,0,pw+240,H,.45);
  else if(side==='left')shade(x,pw+240,0,0,0,0,0,pw+240,H,.45);
  else if(side==='top')shade(x,0,top+height+120,0,0,0,0,W,top+height+120,.3);
@@ -352,7 +398,7 @@ async function makeSlip(o,kind,index=0,side='auto'){
  const draw=(list,X,y,align)=>{x.textAlign=align;for(const q of list){x.fillStyle=q.color;font(q.px);x.fillText(q.s,X,y,W-60);y+=q.px*1.3}};
  draw(left,40,head+30,'left');draw(right.map(s=>({s,px:36,color:'#fff'})),W-40,head+40,'right');
  draw(lines,px,py,column?'left':'center');
- return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.92));
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.93));
 }
 async function showSlip(kind,index=0,side='auto'){
  const o=orders.find(x=>x.id===current);
@@ -360,11 +406,14 @@ async function showSlip(kind,index=0,side='auto'){
  try{const blob=await makeSlip(o,kind,index,side),url=await dataURL(blob),v=$('#overlay'),n=o.photos?.length||0;
   v.innerHTML=`<div class="row"><button id="close">${L('Close','बंद करा')}</button><button id="slang">${lang==='en'?'मराठी':'English'}</button>${downloads?'<button class="primary" id="dl">Download</button>':''}${!window.claude&&navigator.canShare?`<button class="primary" id="share">${L('Share','Share')}</button>`:''}</div>
   ${n>1?`<p class="row">${o.photos.map((p,i)=>`<button data-i="${i}" class="${i===index?'primary':''}">${L('Photo','फोटो')} ${i+1}</button>`).join('')}</p>`:''}
-  <img src="${url}" alt="${L('Order slip','ऑर्डर स्लिप')}">
+  ${kind==='customer'?`<label class="check"><input id="sname" type="checkbox" ${o.hideName?'':'checked'}> ${L('Show customer name','ग्राहकाचं नाव दाखवा')}</label>`:''}
+  <img id="slipImg" src="${url}" alt="${L('Order slip','ऑर्डर स्लिप')}">
   ${n?`<p class="small">${L('Move the text:','Text ची जागा बदला:')}</p><div class="row">${Object.entries(SIDES).map(([k,t])=>`<button data-side="${k}" class="${k===side?'primary':''}">${t}</button>`).join('')}</div>`:''}
   <p class="note">${L('Tap Download, or press and hold the image, then send it on WhatsApp.','Download दाबा किंवा फोटोवर बोट दाबून धरा, मग WhatsApp वर पाठवा.')}</p>`;
   v.hidden=false;$('#close').onclick=()=>v.hidden=true;
   if($('#share'))$('#share').onclick=()=>{const f=new File([blob],`${String(o.no).replace(/[^\w-]+/g,'-')}.jpg`,{type:'image/jpeg'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else toast(L('Use Download instead','Download वापरा'))};
+  if($('#sname'))$('#sname').onchange=async e=>{const{id,...rest}=o;rest.hideName=!e.target.checked;o.hideName=rest.hideName;try{await store.put(id,rest)}catch(x){toast(L('Change not saved','बदल Save झाला नाही'))}showSlip(kind,index,side)};
+  $('#slipImg').onclick=()=>openViewer(url,blob,`${String(o.no).replace(/[^\w-]+/g,'-')}-slip.jpg`);
   $('#slang').onclick=async()=>{await toggleLang();showSlip(kind,index,side)};
   v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>showSlip(kind,+b.dataset.i,side));
   v.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>showSlip(kind,index,b.dataset.side));
@@ -404,7 +453,7 @@ function setup(a){
 /* backup carries the photos themselves, so it can move to another phone or site */
 async function backup(){let missed=0;const list=[];
  for(const o of orders){const photos=[];for(const p of o.photos||[]){if(p.data){photos.push({data:p.data});continue}
-   try{const i=await loadImg(src(p)),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);photos.push({data:c.toDataURL('image/jpeg',.85)})}catch(e){missed++}}
+   try{const i=await loadImg(src(p)),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);photos.push({data:c.toDataURL('image/jpeg',.95)})}catch(e){missed++}}
   list.push({...o,photos})}
  if(missed)toast(missed+L(' photos could not be added to the backup',' फोटो बॅकअपमध्ये आले नाहीत'));
  return JSON.stringify({orders:list,settings})}
@@ -437,7 +486,27 @@ if(!window.claude){
 }
 
 /* actions */
+/* full screen photo: pinch, double tap, drag */
+function openViewer(url,blob,name){
+ const v=$('#viewer');v.innerHTML=`<img src="${esc(url)}" alt="${L('Zoomed photo','मोठा फोटो')}" draggable="false"><div class="bar"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button>${downloads?`<button id="zSave">Download</button>`:''}<button class="primary" id="zClose">${L('Close','बंद करा')}</button></div>`;
+ v.hidden=false;const img=v.querySelector('img'),pts=new Map();let z=1,tx=0,ty=0,last=0,moved=0;
+ const draw=()=>{const W=v.clientWidth,H=v.clientHeight;tx=Math.min(0,Math.max(W-W*z,tx));ty=Math.min(0,Math.max(H-H*z,ty));img.style.transform=`translate(${tx}px,${ty}px) scale(${z})`};
+ const zoom=(n,cx=v.clientWidth/2,cy=v.clientHeight/2)=>{n=Math.min(8,Math.max(1,n));tx=cx-(cx-tx)*n/z;ty=cy-(cy-ty)*n/z;z=n;draw()};
+ img.onpointerdown=e=>{img.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0};
+ img.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const before=[...pts.values()].map(q=>[...q]);moved+=Math.abs(e.clientX-p[0])+Math.abs(e.clientY-p[1]);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];return draw()}
+  const after=[...pts.values()],mid=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],gap=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m0=mid(before),m1=mid(after);
+  tx+=m1[0]-m0[0];ty+=m1[1]-m0[1];moved=99;zoom(z*gap(after)/gap(before),...m1)};
+ img.onpointercancel=e=>pts.delete(e.pointerId);
+ img.onpointerup=e=>{pts.delete(e.pointerId);if(moved>12)return;const now=Date.now();if(now-last<320){zoom(z>1?1:3,e.clientX,e.clientY);last=0}else last=now};
+ img.onwheel=e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)};
+ $('#zIn').onclick=()=>zoom(z*1.6);$('#zOut').onclick=()=>zoom(z/1.6);$('#zClose').onclick=()=>{v.hidden=true;v.innerHTML=''};
+ if($('#zSave'))$('#zSave').onclick=async()=>saveFile(name,blob||await(await fetch(url)).blob());
+}
+
+/* actions */
 $('#app').addEventListener('click',async e=>{
+ if(e.target.dataset.zoom){const o=orders.find(x=>x.id===current);openViewer(e.target.getAttribute('src'),null,`${String(o.no).replace(/[^\w-]+/g,'-')}-photo.jpg`);return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,o=orders.find(x=>x.id===current);
  if(d.open)go('detail',d.open);
  else if(d.edit)startForm(orders.find(x=>x.id===d.edit));
